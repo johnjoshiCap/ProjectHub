@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommunityHub Modeler</title>
+<style>
+:root{
+  --bg:#F4F1EA; --panel:#FCFBF8; --ink:#1F1E1D; --muted:#6B6A66; --line:#E3DFD4;
+  --accent:#C4633F; --accent-soft:#F3E3DA; --green:#1B5E4A; --green-soft:#E4EFE9;
+  --amber:#9A6B15; --amber-soft:#F5EBD6; --red:#A33D2E; --red-soft:#F6E3DF;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;font-weight:700;color:var(--green)}
+header .sub{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.tab{padding:4px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;font-size:12px}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tab .x{margin-left:6px;opacity:.6}
+main{flex:1;display:flex;min-height:0}
+#left{width:400px;min-width:340px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow-y:auto}
+#right{flex:1;overflow-y:auto;padding:18px 22px}
+.section{padding:14px 16px;border-bottom:1px solid var(--line)}
+.section h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+#nl{width:100%;min-height:74px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;resize:vertical}
+#nl:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:600 13px/1 inherit;color:var(--ink)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.05)}
+.btnrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#echo{display:none;margin-top:10px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);font-size:12.5px}
+#echo b{color:var(--accent)}
+.grp{border-bottom:1px solid var(--line)}
+.grp>button{width:100%;text-align:left;padding:10px 16px;background:none;border:none;font:600 13px/1 inherit;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between}
+.grp>button span{color:var(--muted);font-weight:400}
+.grp .body{display:none;padding:2px 16px 12px}
+.grp.open .body{display:block}
+.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.field label{font-size:12.5px;color:var(--ink);flex:1}
+.field .u{font-size:11px;color:var(--muted);width:64px;text-align:right}
+.field input,.field select{width:110px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font:13px var(--mono);text-align:right}
+.field select{font-family:inherit;text-align:left;width:150px}
+.field input:focus{outline:2px solid var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .v{font:700 22px/1.2 inherit;color:var(--green)}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.kpi.warn .v{color:var(--amber)} .kpi.bad .v{color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 10px;border-radius:12px;font-size:12px;border:1px solid}
+.chip.ok{background:var(--green-soft);border-color:#BCD8CB;color:var(--green)}
+.chip.flag{background:var(--amber-soft);border-color:#E2CD9A;color:var(--amber)}
+.chip.fail{background:var(--red-soft);border-color:#E0B4AC;color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--mono)}
+th{font-family:inherit;color:var(--muted);font-weight:600;text-align:right;background:var(--bg)}
+th:first-child,td:first-child{text-align:left}
+tr:hover td{background:var(--bg)}
+.neg{color:var(--red)}
+#chart{width:100%;height:230px}
+.small{font-size:11.5px;color:var(--muted)}
+.solverow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.solverow input{width:70px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;font:13px var(--mono);text-align:right}
+#comparewrap{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:600;margin-left:6px}
+.info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--green-soft);color:var(--green);font:700 10px/1 var(--mono);cursor:pointer;margin-left:5px;border:1px solid #BCD8CB;flex:none}
+.info:hover{background:var(--green);color:#fff}
+.kpi{cursor:pointer} .kpi:hover{border-color:var(--green)}
+#infocard{display:none;position:fixed;right:22px;top:64px;width:400px;max-height:78vh;overflow-y:auto;background:var(--panel);border:1px solid var(--green);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:16px 18px;z-index:20}
+#infocard h4{color:var(--green);font-size:14px;margin-bottom:2px}
+#infocard .tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#infocard .sec{margin-top:10px}
+#infocard .sec b{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+#infocard .sec div{font-size:12.5px;margin-top:2px}
+#infocard .formula{font:12px var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;margin-top:3px}
+#infocard .close{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px}
+#dictsearch{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:8px}
+.lin{display:inline-block;padding:2px 9px;margin:2px 3px 2px 0;border-radius:11px;font-size:11.5px;cursor:pointer;border:1px solid #BCD8CB;background:var(--green-soft);color:var(--green)}
+.lin.calc{border-color:#E0C9BC;background:var(--accent-soft);color:var(--accent)}
+.lin:hover{filter:brightness(0.93)}
+#dict td{text-align:left;font-family:inherit;vertical-align:top;font-size:12px}
+#dict td.f{font-family:var(--mono);font-size:11px}
+#dict th{text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CommunityHub Modeler</h1><div class="sub">Project finance sandbox · community-scale clean energy · v0.2 (prototype engine)</div></div>
+  <div class="tabs" id="tabs"></div>
+  <button class="btn" onclick="saveScenario()">+ Save scenario</button>
+  <button class="btn" onclick="exportCSV()">Export CSV</button>
+</header>
+<main>
+<div id="left">
+  <div class="section">
+    <h2>Describe your project — plain language</h2>
+    <textarea id="nl" placeholder="e.g. Model a 5 MW community solar project as a third-party-owned lease. $2.10/W capitalized cost, 7% interest, 20-year term. Solve the lease for a 9.5% sponsor IRR."></textarea>
+    <div class="btnrow">
+      <button class="btn accent" onclick="parseNL()">Interpret</button>
+      <button class="btn" onclick="loadExample()">Load example</button>
+    </div>
+    <div id="echo"></div>
+  </div>
+  <div class="section">
+    <h2>Solve</h2>
+    <div class="small" id="solvehint"></div>
+    <div class="solverow">
+      <label class="small">Target sponsor IRR</label>
+      <input id="targetirr" value="9.5"><span class="small">%</span>
+      <button class="btn primary" onclick="doSolve()">Solve</button>
+    </div>
+  </div>
+  <div id="form"></div>
+</div>
+<div id="right">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h3>Checks</h3><div class="checks" id="checks"></div></div>
+  <div class="card"><h3>Annual cashflows & DSCR</h3><svg id="chart"></svg><div class="small" id="legend"></div></div>
+  <div class="card"><h3>Scenario comparison</h3><div id="comparewrap"><table id="compare"></table></div><div class="small" style="margin-top:6px">Save the current model as a scenario to add columns. Click a tab above to reload one.</div></div>
+  <div class="card"><h3>Annual pro forma <span class="pill" id="hashpill"></span></h3><div style="overflow-x:auto"><table id="proforma"></table></div></div>
+  <div class="card"><h3>Assumptions register</h3><div style="overflow-x:auto"><table id="register"></table></div></div>
+  <div class="card"><h3>Data dictionary — every field & formula</h3>
+    <input id="dictsearch" placeholder="Search fields, formulas, definitions… (e.g. DSCR, transfer, escalator)" oninput="renderDict(this.value)">
+    <div style="overflow-x:auto"><table id="dict"></table></div>
+  </div>
+</div>
+</main>
+<div id="infocard"><span class="close" onclick="this.parentNode.style.display='none'">✕</span><div id="infobody"></div></div>
+<script>
+'use strict';
+/* ============ SCHEMA ============ */
+const STRUCTURES={tpo_lease:'TPO lease',tpo_ppa:'TPO PPA',direct_own:'Direct ownership + elective pay',community_solar:'Community solar subscription',cpace:'C-PACE (host-owned)'};
+const S={ // name:[label,unit,default,min,max,group]
+ structure:['Financing structure','',null,null,null,'Structure & project'],
+ system_size_kwdc:['System size','kWdc',5000,10,50000,'Structure & project'],
+ specific_yield_kwh_per_kwdc:['Specific yield','kWh/kW-yr',1300,800,2000,'Structure & project'],
+ degradation_pct:['Degradation','%/yr',0.5,0,3,'Structure & project'],
+ availability_pct:['Availability','%',99,80,100,'Structure & project'],
+ contract_term_years:['Contract / analysis term','years',20,5,30,'Structure & project'],
+ capitalized_cost_usd_per_wdc:['Capitalized cost basis','$/Wdc',2.10,0.5,6,'Capital & incentives'],
+ upfront_incentive_usd_per_wdc:['Upfront incentive (NY-Sun etc.)','$/Wdc',0.20,0,2,'Capital & incentives'],
+ itc_rate_pct:['ITC rate (incl. adders)','% basis',30,0,70,'Capital & incentives'],
+ itc_monetization:['ITC monetization','',null,null,null,'Capital & incentives'],
+ transfer_price_per_credit_usd:['Transfer price','$/credit $',0.90,0.7,1.0,'Capital & incentives'],
+ transfer_cost_pct:['Transfer transaction costs','%',3,0,10,'Capital & incentives'],
+ bonus_depreciation_pct:['Bonus depreciation','% yr 1',100,0,100,'Capital & incentives'],
+ lease_payment_year1_usd:['Lease payment (year 1)','$/yr',730629,0,1e8,'Revenue'],
+ ppa_rate_usd_per_kwh:['PPA rate (year 1)','$/kWh',0.11,0,1,'Revenue'],
+ vder_value_usd_per_kwh:['VDER value-stack rate','$/kWh',0.135,0,1,'Revenue'],
+ subscriber_discount_pct:['Subscriber discount to credits','%',10,0,50,'Revenue'],
+ subscribed_share_pct:['Subscribed share','%',92,0,100,'Revenue'],
+ churn_vacancy_pct:['Churn vacancy drag','%',3,0,25,'Revenue'],
+ bad_debt_pct:['Bad debt','%',2,0,15,'Revenue'],
+ escalator_pct:['Contract escalator','%/yr',1.5,0,5,'Revenue'],
+ om_usd_per_kw_yr:['O&M','$/kW-yr',15,0,60,'Operating costs'],
+ insurance_pct_capex:['Insurance','% capex/yr',0.35,0,2,'Operating costs'],
+ subscriber_mgmt_usd_per_kw_yr:['Subscriber management','$/kW-yr',6,0,30,'Operating costs'],
+ opex_escalator_pct:['Opex escalator','%/yr',2.0,0,5,'Operating costs'],
+ debt_mode:['Debt mode','',null,null,null,'Financing'],
+ debt_pct_of_cost:['Debt (share of net capex)','%',70,0,95,'Financing'],
+ debt_interest_rate_pct_annual:['Interest rate','%/yr',7.0,0,20,'Financing'],
+ debt_term_years:['Debt term','years',20,1,35,'Financing'],
+ dscr_target:['DSCR target','×',1.25,1.0,2.5,'Financing'],
+ cpace_capitalized_interest_months:['C-PACE capitalized interest','months',12,0,36,'Financing'],
+ cpace_fees_pct:['C-PACE program fees','% financed',2.5,0,8,'Financing'],
+ fed_state_tax_rate_pct:['Combined tax rate','%',25.7,0,60,'Tax & valuation'],
+ discount_rate_pct_nominal:['Discount rate (nominal)','%/yr',8.0,0,20,'Tax & valuation'],
+ host_retail_rate_usd_per_kwh:['Host retail rate','$/kWh',0.22,0,1,'Host & community'],
+ host_rate_escalator_pct:['Utility rate escalation','%/yr',3.0,0,8,'Host & community'],
+ host_selfuse_share_pct:['Self-consumed share','%',100,0,100,'Host & community'],
+};
+const ENUMS={structure:Object.keys(STRUCTURES),itc_monetization:['transfer','elective_pay','own_appetite','none'],debt_mode:['mortgage','sculpted','none']};
+const RELEVANT={ // fields hidden per structure
+ tpo_lease:{hide:['ppa_rate_usd_per_kwh','vder_value_usd_per_kwh','subscriber_discount_pct','subscribed_share_pct','churn_vacancy_pct','bad_debt_pct','subscriber_mgmt_usd_per_kw_yr','cpace_capitalized_interest_months','cpace_fees_pct']},
+ tpo_ppa:{hide:['lease_payment_year1_usd','vder_value_usd_per_kwh','subscriber_discount_pct','subscribed_share_pct','churn_vacancy_pct','bad_debt_pct','subscriber_mgmt_usd_per_kw_yr','cpace_capitalized_interest_months','cpace_fees_pct']},
+ direct_own:{hide:['lease_payment_year1_usd','ppa_rate_usd_per_kwh','vder_value_usd_per_kwh','subscriber_discount_pct','subscribed_share_pct','churn_vacancy_pct','bad_debt_pct','subscriber_mgmt_usd_per_kw_yr','cpace_capitalized_interest_months','cpace_fees_pct','fed_state_tax_rate_pct']},
+ community_solar:{hide:['lease_payment_year1_usd','ppa_rate_usd_per_kwh','host_retail_rate_usd_per_kwh','host_rate_escalator_pct','host_selfuse_share_pct','cpace_capitalized_interest_months','cpace_fees_pct']},
+ cpace:{hide:['lease_payment_year1_usd','ppa_rate_usd_per_kwh','vder_value_usd_per_kwh','subscriber_discount_pct','subscribed_share_pct','churn_vacancy_pct','bad_debt_pct','subscriber_mgmt_usd_per_kw_yr','debt_pct_of_cost','debt_mode','dscr_target']}};
+let A={}; for(const k in S) A[k]=S[k][2];
+A.structure='tpo_lease'; A.itc_monetization='transfer'; A.debt_mode='mortgage';
+let scenarios=[], activeScen=-1, lastRun=null;
+
+/* ============ ENGINE (port of model.py) ============ */
+function irr(cf){
+  const npv=r=>{const rm=Math.pow(1+r,1/12)-1;return cf.reduce((s,c,i)=>s+c/Math.pow(1+rm,i),0);};
+  if(Math.min(...cf)>=0) return Infinity;
+  const grid=[-0.6,-0.4,-0.2,-0.1,0,0.05,0.1,0.2,0.4,0.8,1.5,3.0], vals=grid.map(npv);
+  const br=[]; for(let i=0;i<grid.length-1;i++) if(vals[i]*vals[i+1]<=0) br.push([grid[i],grid[i+1]]);
+  if(!br.length) return vals[vals.length-1]>0?Infinity:NaN;
+  let [lo,hi]=br.reduce((a,b)=>Math.abs((b[0]+b[1])/2-0.05)<Math.abs((a[0]+a[1])/2-0.05)?b:a);
+  for(let i=0;i<200;i++){const mid=(lo+hi)/2; if(npv(lo)*npv(mid)<=0)hi=mid;else lo=mid; if(hi-lo<1e-7)break;}
+  return (lo+hi)/2;
+}
+const npvf=(cf,r)=>{const rm=Math.pow(1+r,1/12)-1;return cf.reduce((s,c,i)=>s+c/Math.pow(1+rm,i),0);};
+
+function runModel(a){
+  const nY=Math.round(a.contract_term_years), n=nY*12, kw=a.system_size_kwdc;
+  const eY1=kw*a.specific_yield_kwh_per_kwdc*a.availability_pct/100;
+  const E=[...Array(n)].map((_,t)=>eY1/12*Math.pow(1-a.degradation_pct/100,Math.floor(t/12)));
+  const gross=kw*1000*a.capitalized_cost_usd_per_wdc, upfront=kw*1000*a.upfront_incentive_usd_per_wdc;
+  const netCapex=gross-upfront, basis=netCapex;
+  const itc=basis*a.itc_rate_pct/100, depBasis=basis-0.5*itc;
+  const taxable=(a.structure!=='direct_own');
+  let itcCash=0, itcMonth=11;
+  if(a.itc_monetization==='transfer'){itcCash=itc*a.transfer_price_per_credit_usd*(1-a.transfer_cost_pct/100);}
+  else if(a.itc_monetization==='elective_pay'){itcCash=itc; itcMonth=14;}
+  else if(a.itc_monetization==='own_appetite'){itcCash=itc; itcMonth=11;}
+  // revenue per structure
+  const esc=t=>Math.pow(1+a.escalator_pct/100,Math.floor(t/12));
+  let REV, hostLabel;
+  if(a.structure==='tpo_lease') REV=E.map((_,t)=>a.lease_payment_year1_usd/12*esc(t));
+  else if(a.structure==='tpo_ppa') REV=E.map((e,t)=>e*a.ppa_rate_usd_per_kwh*esc(t));
+  else if(a.structure==='community_solar'){
+    REV=E.map((e,t)=>e*a.vder_value_usd_per_kwh*esc(t)*(a.subscribed_share_pct/100)*(1-a.subscriber_discount_pct/100)*(1-a.churn_vacancy_pct/100)*(1-a.bad_debt_pct/100)
+      + e*a.vder_value_usd_per_kwh*esc(t)*(1-a.subscribed_share_pct/100)*0.7);
+  } else REV=E.map((e,t)=>e*(a.host_selfuse_share_pct/100)*a.host_retail_rate_usd_per_kwh*Math.pow(1+a.host_rate_escalator_pct/100,Math.floor(t/12))); // direct_own & cpace: avoided cost is the revenue
+  // opex
+  const subMgmt=(a.structure==='community_solar')?a.subscriber_mgmt_usd_per_kw_yr:0;
+  const OPEX=E.map((_,t)=>((a.om_usd_per_kw_yr+subMgmt)*kw + a.insurance_pct_capex/100*gross)/12*Math.pow(1+a.opex_escalator_pct/100,Math.floor(t/12)));
+  const EBITDA=REV.map((r,t)=>r-OPEX[t]);
+  // debt
+  let debt0=0, INT=Array(n).fill(0), PRIN=Array(n).fill(0);
+  const nd=Math.min(Math.round(a.debt_term_years)*12,n), rm=a.debt_interest_rate_pct_annual/100/12;
+  if(a.structure==='cpace'){
+    const financed=(netCapex)*(1+a.cpace_fees_pct/100)+netCapex*rm*a.cpace_capitalized_interest_months;
+    debt0=financed;
+    const pmt=rm>0?financed*rm/(1-Math.pow(1+rm,-nd)):financed/nd;
+    let bal=financed; for(let t=0;t<nd;t++){const i=bal*rm,pr=Math.min(pmt-i,bal);INT[t]=i;PRIN[t]=pr;bal-=pr;}
+  } else if(a.debt_mode==='mortgage'){
+    debt0=netCapex*a.debt_pct_of_cost/100;
+    const pmt=rm>0?debt0*rm/(1-Math.pow(1+rm,-nd)):debt0/nd;
+    let bal=debt0; for(let t=0;t<nd;t++){const i=bal*rm,pr=Math.min(pmt-i,bal);INT[t]=i;PRIN[t]=pr;bal-=pr;}
+  } else if(a.debt_mode==='sculpted'){
+    debt0=netCapex*a.debt_pct_of_cost/100;
+    for(let it=0;it<40;it++){let bal=debt0;INT=Array(n).fill(0);PRIN=Array(n).fill(0);
+      for(let t=0;t<nd;t++){const i=bal*rm,pr=Math.max(0,Math.min(EBITDA[t]/a.dscr_target-i,bal));INT[t]=i;PRIN[t]=pr;bal-=pr;}
+      if(bal<1)break; debt0*=0.97;}
+  }
+  const DS=INT.map((i,t)=>i+PRIN[t]);
+  const DSCR=EBITDA.map((e,t)=>DS[t]>1e-9?e/DS[t]:Infinity);
+  // tax (taxable structures only)
+  const TAX=Array(n).fill(0);
+  if(taxable){
+    const DEP=Array(n).fill(0); DEP[0]=depBasis*a.bonus_depreciation_pct/100;
+    const rem=depBasis-DEP[0]; for(let y=0;y<Math.min(5,nY);y++) DEP[y*12]+=rem/5;
+    let nol=0;
+    for(let y=0;y<nY;y++){
+      let ti=0; for(let t=y*12;t<(y+1)*12;t++) ti+=EBITDA[t]-INT[t]-DEP[t];
+      ti-=nol; if(ti<0){nol=-ti;ti=0;}else nol=0;
+      let tax=ti*a.fed_state_tax_rate_pct/100;
+      if(a.itc_monetization==='own_appetite'&&y===0){const use=Math.min(tax,itc);tax-=use;}
+      TAX[y*12+11]=tax;
+    }
+  }
+  // sponsor/owner cashflow
+  const equity0=netCapex-((a.structure==='cpace')?debt0/(1+a.cpace_fees_pct/100+rm*a.cpace_capitalized_interest_months):debt0);
+  const CF=Array(n).fill(0); CF[0]-=Math.max(equity0,0);
+  for(let t=0;t<n;t++) CF[t]+=EBITDA[t]-DS[t]-TAX[t];
+  if(a.itc_monetization==='transfer') CF[Math.min(itcMonth,n-1)]+=itcCash;
+  if(a.itc_monetization==='elective_pay'&&a.structure==='direct_own') CF[Math.min(itcMonth,n-1)]+=itcCash;
+  // host/community view
+  let HOST;
+  if(a.structure==='tpo_lease'||a.structure==='tpo_ppa'){
+    HOST=E.map((e,t)=>e*(a.host_selfuse_share_pct/100)*a.host_retail_rate_usd_per_kwh*Math.pow(1+a.host_rate_escalator_pct/100,Math.floor(t/12))-REV[t]);
+    hostLabel='Host net savings';
+  } else if(a.structure==='community_solar'){
+    HOST=E.map((e,t)=>e*a.vder_value_usd_per_kwh*esc(t)*(a.subscribed_share_pct/100)*(a.subscriber_discount_pct/100));
+    hostLabel='Subscriber savings';
+  } else {HOST=CF.slice(); hostLabel='Owner net cashflow';}
+  const r=a.discount_rate_pct_nominal/100;
+  let irrV=irr(CF); if(irrV===Infinity) irrV=9.99;
+  let cum=0,payback=null;
+  CF.forEach((c,t)=>{cum+=c; if(payback===null&&cum>=0&&t>0)payback=t/12;});
+  const finite=DSCR.filter(d=>isFinite(d));
+  const m={
+    gross_capex:Math.round(gross), net_capex:Math.round(netCapex), debt:Math.round(debt0),
+    equity:Math.round(Math.max(equity0,0)), itc:Math.round(itc), itc_cash:Math.round(itcCash),
+    irr_pct:isNaN(irrV)?null:+(irrV*100).toFixed(2), npv:Math.round(npvf(CF,r)),
+    payback_years:payback?+payback.toFixed(1):null,
+    min_dscr:finite.length?+Math.min(...finite).toFixed(2):null,
+    avg_dscr:finite.length?+(finite.reduce((s,d)=>s+d,0)/finite.length).toFixed(2):null,
+    host_npv:Math.round(npvf(HOST,r)), host_y1:Math.round(HOST.slice(0,12).reduce((s,h)=>s+h,0)),
+  };
+  // checks
+  const checks=[];
+  const add=(kind,name,ok,msg)=>checks.push({kind,name,ok,msg});
+  const prSum=PRIN.reduce((s,p)=>s+p,0);
+  add('audit','debt retires',Math.abs(debt0-prSum)<1||debt0===0,`principal repaid $${fmt(prSum)} vs drawn $${fmt(debt0)}`);
+  if(m.min_dscr!==null&&a.structure!=='cpace'&&a.debt_mode!=='none') add('warning','DSCR covenant',m.min_dscr>=a.dscr_target-1e-9,`min DSCR ${m.min_dscr}× vs target ${a.dscr_target}×`);
+  add('warning',hostLabel+' positive',m.host_y1>0,`year-1 ${hostLabel.toLowerCase()} $${fmt(m.host_y1)}`);
+  if(a.structure==='tpo_lease'||a.structure==='tpo_ppa') add('warning','escalator vs utility',a.escalator_pct<=a.host_rate_escalator_pct,'contract escalator should not outrun utility escalation');
+  const fails=checks.filter(c=>c.kind==='audit'&&!c.ok).length, warns=checks.filter(c=>c.kind==='warning'&&!c.ok).length;
+  checks.push({kind:'master',name:'master check',ok:!fails,msg:`${fails} audit failures, ${warns} warnings`});
+  const annual=s=>[...Array(nY)].map((_,y)=>s.slice(y*12,(y+1)*12).reduce((a2,b)=>a2+b,0));
+  return {metrics:m,checks,hostLabel,nY,
+    ann:{REVENUE:annual(REV),OPEX:annual(OPEX),EBITDA:annual(EBITDA),DEBT_SERVICE:annual(DS),TAX:annual(TAX),SPONSOR_CF:annual(CF),HOST:annual(HOST)},
+    dscrAnn:[...Array(nY)].map((_,y)=>{const seg=DSCR.slice(y*12,(y+1)*12).filter(isFinite);return seg.length?Math.min(...seg):null;}),
+    hash:hashA(a)};
+}
+function hashA(a){let h=0,s2=JSON.stringify(a);for(let i=0;i<s2.length;i++){h=((h<<5)-h+s2.charCodeAt(i))|0;}return (h>>>0).toString(16).padStart(8,'0');}
+const fmt=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+
+/* ============ SOLVER ============ */
+function doSolve(){
+  const tgt=parseFloat(document.getElementById('targetirr').value);
+  const lever={tpo_lease:'lease_payment_year1_usd',tpo_ppa:'ppa_rate_usd_per_kwh',community_solar:'subscriber_discount_pct'}[A.structure];
+  if(!lever){toast('Solve applies to TPO lease, TPO PPA, and community solar (discount). Direct-own and C-PACE have no price lever.');return;}
+  let lo=S[lever][3]??0, hi=lever==='lease_payment_year1_usd'?3e6:(lever==='ppa_rate_usd_per_kwh'?0.5:50);
+  const sign=lever==='subscriber_discount_pct'?-1:1; // higher discount lowers IRR
+  const f=x=>{const t2={...A}; t2[lever]=x; const v=runModel(t2).metrics.irr_pct; return (v==null?-99:v)-tgt;};
+  for(let i=0;i<60;i++){const mid=(lo+hi)/2; if(sign*f(mid)<0)lo=mid;else hi=mid; if(hi-lo<1e-6*Math.max(1,hi))break;}
+  const solved=(lo+hi)/2;
+  A[lever]=lever==='lease_payment_year1_usd'?Math.round(solved):+solved.toFixed(lever==='ppa_rate_usd_per_kwh'?4:2);
+  toast(`Solved: ${S[lever][0]} = ${lever==='lease_payment_year1_usd'?'$'+fmt(A[lever])+'/yr':A[lever]+(lever==='ppa_rate_usd_per_kwh'?' $/kWh':'%')} for ${tgt}% IRR`);
+  buildForm(); recalc();
+}
+/* ============ NL PARSER ============ */
+function parseNL(){
+  const txt=document.getElementById('nl').value; if(!txt.trim())return;
+  const t=txt.toLowerCase(); const got={}, notes=[];
+  if(/c[- ]?pace/.test(t))got.structure='cpace';
+  else if(/lease/.test(t))got.structure='tpo_lease';
+  else if(/\bppa\b|power purchase/.test(t))got.structure='tpo_ppa';
+  else if(/community solar|subscri/.test(t))got.structure='community_solar';
+  else if(/direct|own it|ownership|elective|church|nonprofit|school district owns|municipal/.test(t))got.structure='direct_own';
+  else if(/third[- ]party|tpo/.test(t))got.structure='tpo_lease';
+  let mm;
+  if(mm=t.match(/([\d.]+)\s*mw/))got.system_size_kwdc=parseFloat(mm[1])*1000;
+  else if(mm=t.match(/([\d,]+)\s*kw/))got.system_size_kwdc=parseFloat(mm[1].replace(/,/g,''));
+  if(mm=t.match(/\$?\s*([\d.]+)\s*(?:\/|per\s*)w(?:att|dc)?\b/))got.capitalized_cost_usd_per_wdc=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)\s*%\s*(?:interest|rate(?!.*irr))/)||(mm=t.match(/interest(?:\s*rate)?(?:\s*of)?\s*([\d.]+)\s*%/)))got.debt_interest_rate_pct_annual=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)[- ]?(?:year|yr)\s*(?:term|contract|lease|debt|loan)/))got.contract_term_years=got.debt_term_years=parseFloat(mm[1]);
+  if(mm=t.match(/escalat\w*\s*(?:of|at)?\s*([\d.]+)\s*%/))got.escalator_pct=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)\s*%\s*(?:escalat)/))got.escalator_pct=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)\s*%\s*(?:sponsor\s*)?irr/)){document.getElementById('targetirr').value=mm[1];notes.push('solve target '+mm[1]+'% IRR'+(/solve/.test(t)?' (will solve on confirm)':''));got._solve=/solve/.test(t);}
+  if(mm=t.match(/\$?\s*([\d.]+)\s*(?:\/|per\s*)kwh/))got[got.structure==='community_solar'?'vder_value_usd_per_kwh':'ppa_rate_usd_per_kwh']=parseFloat(mm[1]);
+  if(mm=t.match(/lease\s*(?:payment|of)?\s*\$\s*([\d,]+)/))got.lease_payment_year1_usd=parseFloat(mm[1].replace(/,/g,''));
+  if(mm=t.match(/([\d.]+)\s*%\s*discount/))got.subscriber_discount_pct=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)\s*%\s*churn/))got.churn_vacancy_pct=parseFloat(mm[1]);
+  if(/sculpt/.test(t))got.debt_mode='sculpted';
+  if(mm=t.match(/dscr\s*(?:of|to|target)?\s*([\d.]+)/))got.dscr_target=parseFloat(mm[1]);
+  if(mm=t.match(/([\d.]+)\s*%\s*debt/))got.debt_pct_of_cost=parseFloat(mm[1]);
+  if(/transfer/.test(t))got.itc_monetization='transfer';
+  if(/elective\s*pay|direct\s*pay/.test(t))got.itc_monetization='elective_pay';
+  if(mm=t.match(/retail\s*(?:rate)?\s*(?:of)?\s*\$?([\d.]+)/))got.host_retail_rate_usd_per_kwh=parseFloat(mm[1]);
+  window._pending=got;
+  const rows=Object.entries(got).filter(([k])=>k!=='_solve').map(([k,v])=>`<b>${S[k]?S[k][0]:k}</b>: ${k==='structure'?STRUCTURES[v]:v}${S[k]&&S[k][1]?' '+S[k][1]:''}`);
+  const el=document.getElementById('echo');
+  el.style.display='block';
+  el.innerHTML=`<b>I understood:</b><br>${rows.join('<br>')||'<i>nothing recognized — try the example</i>'}${notes.length?'<br><b>Also:</b> '+notes.join('; '):''}<br><span class="small">Everything else keeps its current value (see form below).</span><div class="btnrow"><button class="btn primary" onclick="confirmNL()">Confirm & apply</button><button class="btn" onclick="document.getElementById('echo').style.display='none'">Cancel</button></div>`;
+}
+function confirmNL(){
+  const got=window._pending||{}; const solve=got._solve; delete got._solve;
+  for(const[k,v]of Object.entries(got)){
+    if(!S[k])continue;
+    const[,,,lo,hi]=S[k];
+    if(typeof v==='number'&&lo!=null&&(v<lo||v>hi)){toast(`${S[k][0]}=${v} outside range [${lo}, ${hi}] — ignored`);continue;}
+    A[k]=v;
+  }
+  document.getElementById('echo').style.display='none';
+  buildForm(); recalc();
+  if(solve)doSolve();
+}
+function loadExample(){document.getElementById('nl').value='Model a 5 MW community solar project as a third-party-owned lease. $2.10/W capitalized cost, 7% interest, 20-year term. Solve the lease for a 9.5% sponsor IRR.';parseNL();}
+
+/* ============ UI ============ */
+function buildForm(){
+  const groups={};
+  for(const[k,def]of Object.entries(S)){
+    const hide=RELEVANT[A.structure]?.hide||[];
+    if(hide.includes(k))continue;
+    (groups[def[5]]=groups[def[5]]||[]).push(k);
+  }
+  const wrap=document.getElementById('form'); wrap.innerHTML='';
+  for(const[g,keys]of Object.entries(groups)){
+    const div=document.createElement('div');div.className='grp open';
+    div.innerHTML=`<button onclick="this.parentNode.classList.toggle('open')">${g}<span>▾</span></button>`;
+    const body=document.createElement('div');body.className='body';
+    keys.forEach(k=>{
+      const[label,unit]=S[k];
+      const f=document.createElement('div');f.className='field';
+      const hint=(DICT[k]?DICT[k][0].split('.')[0]:'').replace(/"/g,'&quot;');
+      const ic=DICT[k]?`<span class="info" title="${hint} — click for formula & details" onclick="showInfo('${k}')">i</span>`:'';
+      if(ENUMS[k]){
+        f.innerHTML=`<label>${label}${ic}</label><select data-k="${k}">${ENUMS[k].map(o=>`<option value="${o}"${A[k]===o?' selected':''}>${k==='structure'?STRUCTURES[o]:o.replace(/_/g,' ')}</option>`).join('')}</select>`;
+      } else {
+        f.innerHTML=`<label>${label}${ic}</label><input data-k="${k}" value="${A[k]}"><span class="u">${unit}</span>`;
+      }
+      body.appendChild(f);
+    });
+    div.appendChild(body); wrap.appendChild(div);
+  }
+  wrap.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('change',()=>{
+      const k=el.dataset.k;
+      let v=ENUMS[k]?el.value:parseFloat(el.value);
+      const[,,,lo,hi]=S[k];
+      if(!ENUMS[k]&&(isNaN(v)||(lo!=null&&(v<lo||v>hi)))){toast(`${S[k][0]}: value outside [${lo}, ${hi}]`);el.value=A[k];return;}
+      A[k]=v;
+      if(k==='structure')buildForm();
+      recalc();
+    });
+  });
+  document.getElementById('solvehint').textContent={tpo_lease:'Solves the year-1 lease payment.',tpo_ppa:'Solves the year-1 PPA rate.',community_solar:'Solves the subscriber discount.',direct_own:'No price lever for owner-occupied — solve disabled.',cpace:'No price lever for host-owned — solve disabled.'}[A.structure];
+}
+function recalc(){
+  lastRun=runModel(A); render(lastRun);
+}
+function render(R){
+  const M=R.metrics;
+  const kpiDefs=[
+    ['Sponsor / owner IRR',M.irr_pct==null?'n/a':(M.irr_pct>=999?'>999':M.irr_pct)+'%',M.irr_pct==null?'bad':'','CALC:IRR'],
+    ['NPV @ '+A.discount_rate_pct_nominal+'%','$'+fmt(M.npv),M.npv<0?'bad':'','CALC:NPV'],
+    ['Min DSCR',M.min_dscr==null?'n/a':M.min_dscr+'×',M.min_dscr!=null&&M.min_dscr<A.dscr_target?'warn':'','CALC:DSCR'],
+    ['Payback',M.payback_years?M.payback_years+' yrs':'—','','CALC:PAYBACK'],
+    [R.hostLabel+' (yr 1)','$'+fmt(M.host_y1),M.host_y1<0?'bad':'','CALC:HOST'],
+    [R.hostLabel+' NPV','$'+fmt(M.host_npv),M.host_npv<0?'bad':'','CALC:HOST'],
+    ['ITC → cash','$'+fmt(M.itc_cash),'','CALC:ITC_CASH'],
+    ['Debt / equity','$'+fmt(M.debt)+' / $'+fmt(M.equity),'','debt_pct_of_cost'],
+  ];
+  document.getElementById('kpis').innerHTML=kpiDefs.map(([l,v,c,dk])=>`<div class="kpi ${c}" title="Click for definition & formula" onclick="showInfo('${dk}','${l.replace(/'/g,'')}')"><div class="v">${v}</div><div class="l">${l} ⓘ</div></div>`).join('');
+  document.getElementById('checks').innerHTML=R.checks.map(c=>`<span class="chip ${c.ok?'ok':(c.kind==='audit'?'fail':'flag')}">${c.ok?'✓':'⚠'} ${c.name}: ${c.msg}</span>`).join('');
+  document.getElementById('hashpill').textContent='run '+R.hash;
+  // proforma
+  const cols=['REVENUE','OPEX','EBITDA','DEBT_SERVICE','TAX','SPONSOR_CF','HOST'];
+  const names={REVENUE:'Revenue',OPEX:'Opex',EBITDA:'EBITDA',DEBT_SERVICE:'Debt service',TAX:'Tax',SPONSOR_CF:'Sponsor CF',HOST:R.hostLabel};
+  let html='<tr><th>Year</th>'+cols.map(c=>`<th style="cursor:pointer" title="Click for formula" onclick="showInfo('CALC:${c}','${names[c].replace(/'/g,'')}')">${names[c]} ⓘ</th>`).join('')+`<th style="cursor:pointer" onclick="showInfo('CALC:DSCR')">min DSCR ⓘ</th></tr>`;
+  for(let y=0;y<R.nY;y++){
+    html+=`<tr><td>${y+1}</td>`+cols.map(c=>{const v=R.ann[c][y];return `<td class="${v<0?'neg':''}">${fmt(v)}</td>`;}).join('')+`<td>${R.dscrAnn[y]==null?'—':R.dscrAnn[y].toFixed(2)}</td></tr>`;
+  }
+  document.getElementById('proforma').innerHTML=html;
+  // register
+  const hide=RELEVANT[A.structure]?.hide||[];
+  document.getElementById('register').innerHTML='<tr><th>Assumption</th><th>Value</th><th>Unit</th></tr>'+
+    Object.entries(S).filter(([k])=>!hide.includes(k)).map(([k,d])=>`<tr><td>${d[0]}</td><td>${ENUMS[k]?String(A[k]).replace(/_/g,' '):A[k]}</td><td>${d[1]}</td></tr>`).join('');
+  drawChart(R); renderCompare();
+}
+function drawChart(R){
+  const svg=document.getElementById('chart'); const W2=svg.clientWidth||800,H2=230;
+  svg.setAttribute('viewBox',`0 0 ${W2} ${H2}`); svg.innerHTML='';
+  const nY=R.nY, pad={l:56,r:46,t:12,b:22}, iw=W2-pad.l-pad.r, ih=H2-pad.t-pad.b;
+  const series=[['EBITDA','#1B5E4A'],['DEBT_SERVICE','#C4633F'],['SPONSOR_CF','#7A8B99']];
+  let vmax=1,vmin=0;
+  series.forEach(([s])=>R.ann[s].forEach(v=>{vmax=Math.max(vmax,v);vmin=Math.min(vmin,v);}));
+  const y=v=>pad.t+ih*(1-(v-vmin)/(vmax-vmin||1));
+  const bw=iw/nY/(series.length+1);
+  let g='';
+  // zero line + gridlines
+  [vmin,0,vmax].forEach(v=>{g+=`<line x1="${pad.l}" y1="${y(v)}" x2="${W2-pad.r}" y2="${y(v)}" stroke="#E3DFD4"/><text x="${pad.l-6}" y="${y(v)+4}" font-size="10" fill="#6B6A66" text-anchor="end">${(v/1000).toFixed(0)}k</text>`;});
+  for(let yr=0;yr<nY;yr++){
+    series.forEach(([s,col],si)=>{
+      const v=R.ann[s][yr], x=pad.l+iw*yr/nY+bw*si+bw/2;
+      g+=`<rect x="${x}" y="${Math.min(y(v),y(0))}" width="${bw*0.92}" height="${Math.abs(y(v)-y(0))||1}" fill="${col}" opacity="0.9"/>`;
+    });
+    if((yr+1)%2===0||nY<=10)g+=`<text x="${pad.l+iw*(yr+0.5)/nY}" y="${H2-6}" font-size="10" fill="#6B6A66" text-anchor="middle">${yr+1}</text>`;
+  }
+  // DSCR line on secondary axis
+  const dv=R.dscrAnn.filter(d=>d!=null);
+  if(dv.length){
+    const dmax=Math.max(...dv,2), dmin=Math.min(...dv,0.8);
+    const dy=v=>pad.t+ih*(1-(v-dmin)/(dmax-dmin||1));
+    let pts=''; R.dscrAnn.forEach((d,yr)=>{if(d!=null)pts+=`${pad.l+iw*(yr+0.5)/nY},${dy(d)} `;});
+    g+=`<polyline points="${pts}" fill="none" stroke="#9A6B15" stroke-width="2"/>`;
+    g+=`<line x1="${pad.l}" y1="${dy(A.dscr_target)}" x2="${W2-pad.r}" y2="${dy(A.dscr_target)}" stroke="#9A6B15" stroke-dasharray="4 3" opacity="0.6"/>`;
+    g+=`<text x="${W2-pad.r+4}" y="${dy(A.dscr_target)+4}" font-size="10" fill="#9A6B15">${A.dscr_target}×</text>`;
+  }
+  svg.innerHTML=g;
+  document.getElementById('legend').innerHTML='<span style="color:#1B5E4A">■ EBITDA</span> &nbsp;<span style="color:#C4633F">■ Debt service</span> &nbsp;<span style="color:#7A8B99">■ Sponsor CF</span> &nbsp;<span style="color:#9A6B15">— min DSCR (right, dashed = target)</span> &nbsp;· values $000s/yr';
+}
+/* ============ SCENARIOS ============ */
+function saveScenario(){
+  const name=prompt('Scenario name:', scenarios.length?'Case '+(scenarios.length+1):'Base case'); if(!name)return;
+  scenarios.push({name,a:{...A},run:runModel(A)}); activeScen=scenarios.length-1;
+  renderTabs(); renderCompare(); toast('Saved "'+name+'"');
+}
+function loadScenario(i){A={...scenarios[i].a};activeScen=i;buildForm();recalc();renderTabs();}
+function delScenario(i,ev){ev.stopPropagation();scenarios.splice(i,1);if(activeScen>=scenarios.length)activeScen=scenarios.length-1;renderTabs();renderCompare();}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=scenarios.map((s2,i)=>`<span class="tab ${i===activeScen?'active':''}" onclick="loadScenario(${i})">${s2.name}<span class="x" onclick="delScenario(${i},event)">×</span></span>`).join('');
+}
+function renderCompare(){
+  const rows=[['Structure',s2=>STRUCTURES[s2.a.structure]],['Size (kWdc)',s2=>fmt(s2.a.system_size_kwdc)],['IRR %',s2=>s2.run.metrics.irr_pct??'n/a'],['NPV $',s2=>fmt(s2.run.metrics.npv)],['Min DSCR',s2=>s2.run.metrics.min_dscr??'—'],['Payback yrs',s2=>s2.run.metrics.payback_years??'—'],['Host/community yr-1 $',s2=>fmt(s2.run.metrics.host_y1)],['ITC cash $',s2=>fmt(s2.run.metrics.itc_cash)],['Debt $',s2=>fmt(s2.run.metrics.debt)]];
+  const cur={name:'· Current ·',a:A,run:lastRun||runModel(A)};
+  const all=[...scenarios,cur];
+  document.getElementById('compare').innerHTML='<tr><th>Metric</th>'+all.map(s2=>`<th>${s2.name}</th>`).join('')+'</tr>'+
+    rows.map(([l,f])=>`<tr><td>${l}</td>${all.map(s2=>`<td>${f(s2)}</td>`).join('')}</tr>`).join('');
+}
+function exportCSV(){
+  const R=lastRun||runModel(A);
+  const cols=['REVENUE','OPEX','EBITDA','DEBT_SERVICE','TAX','SPONSOR_CF','HOST'];
+  let csv='year,'+cols.join(',')+',min_DSCR\n';
+  for(let y=0;y<R.nY;y++)csv+=(y+1)+','+cols.map(c=>Math.round(R.ann[c][y])).join(',')+','+(R.dscrAnn[y]==null?'':R.dscrAnn[y].toFixed(3))+'\n';
+  csv+='\nassumption,value\n'+Object.keys(S).map(k=>k+','+A[k]).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});const a2=document.createElement('a');
+  a2.href=URL.createObjectURL(blob);a2.download='communityhub_proforma.csv';a2.click();
+}
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F1E1D;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;z-index:9;max-width:80%;';document.body.appendChild(el);}
+  el.textContent=msg;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',4200);
+}
+/* ============ FIELD DICTIONARY ============ */
+// key: [definition, formula (live values injected via {a.x}), conversions, typical range / 2026 market context]
+const DICT={
+ structure:['Which financing/ownership template the model uses. It decides who invests, who gets the tax benefits, what the revenue stream is, and whose savings are reported.','Selects the calculation template: revenue, debt, tax, and host modules are assembled per structure.','—','Core five per the CommunityHub strategy. TPO dominates post-2025 (only path to federal tax value for households/hosts without tax appetite); elective pay serves tax-exempt owners; C-PACE suits commercial buildings.'],
+ system_size_kwdc:['Nameplate DC capacity of the system.','Total watts = kWdc × 1,000','1 MW = 1,000 kW = 1,000,000 W. AC size ≈ DC ÷ 1.25 (typical inverter loading ratio).','Community-scale sweet spot 200 kW–5 MW; ≤1.5 MWac keeps the 48E 5% cost safe harbor.'],
+ specific_yield_kwh_per_kwdc:['Year-1 energy produced per kW of DC capacity — captures location, orientation, shading.','Year-1 kWh = kWdc × yield × availability%','NY fixed-tilt typical 1,200–1,400 kWh/kW-yr; capacity factor = yield ÷ 8,760.','Verify with PVWatts/SAM for the actual site; lenders underwrite P50 (base) and P90 (downside).'],
+ degradation_pct:['Annual loss of panel output as equipment ages.','E(year y) = E(year 1) × (1 − deg%)^(y−1)','0.5%/yr ⇒ ~90% output in year 20.','Industry pro forma convention 0.5%/yr; NREL ATB uses 0.7%.'],
+ availability_pct:['Share of potential production actually captured (downtime, outages, curtailment).','Applied once to year-1 energy.','—','98–99.5% typical with monitoring + O&M contract.'],
+ contract_term_years:['Length of the revenue contract and the analysis window.','Model horizon n = years × 12 months.','—','Leases/PPAs 15–25y; community solar 25y credits; C-PACE up to ~30y matched to useful life.'],
+ capitalized_cost_usd_per_wdc:['All-in installed cost per DC watt placed in the capitalized basis — equipment, labor, interconnection, soft costs, dev fee.','Gross capex = kWdc × 1,000 × $/Wdc','$2.10/W × 5 MW = $10.5M.','2026 benchmarks: commercial rooftop ~$1.6–2.2/W, community-scale ground ~$1.7–2.4/W (NY often higher).'],
+ upfront_incentive_usd_per_wdc:['Upfront grant/rebate (e.g., NY-Sun) that reduces what must be financed — modeled as basis-reducing.','Net capex = gross − incentive; ITC basis also reduced.','—','NY-Sun Affordable Solar $0.80/W (LMI); standard blocks vary/exhausted — check the current dashboard.'],
+ itc_rate_pct:['Federal investment tax credit as % of eligible basis, including adders.','ITC $ = eligible basis × rate%','Base 30% (PWA met; 6% if not, >1 MWac) +10 domestic content +10 energy community +10/20 LMI allocation.','48E deadlines: BOC by 7/4/2026 or in-service by 12/31/2027; FEOC content rules apply.'],
+ itc_monetization:['How the credit becomes value: sold (transfer), cash-refunded to tax-exempts (elective pay), used against own taxes, or none.','transfer → cash at ~month 11; elective_pay → cash ~month 14 (return + 45 days); own_appetite → offsets year-1 tax.','—','Transfer is the community-scale default post-2025; the $28B→$42B market consolidated on standardized sellers.'],
+ transfer_price_per_credit_usd:['Cents on the dollar a buyer pays for the transferred credit.','Proceeds = ITC × price × (1 − transaction costs%)','—','2026 market ≈ $0.89–0.93; smaller deals price lower and carry proportionally higher fees.'],
+ transfer_cost_pct:['Broker, legal, diligence, and recapture-insurance costs on the transfer.','Deducted from gross transfer proceeds.','—','2–5% typical at community scale (fixed costs bite harder on small credits).'],
+ bonus_depreciation_pct:['Share of the depreciable basis expensed in year 1 (taxable owners).','Dep basis = ITC basis − ½ × ITC. Year 1 = basis × bonus%; remainder 5-yr schedule.','—','100% bonus restored post-OBBBA for qualified property; state conformity varies.'],
+ lease_payment_year1_usd:['Fixed annual payment the host pays the TPO owner in year 1.','Monthly rev = payment ÷ 12 × (1+escalator)^(yr−1)','—','Set by the solver against target IRR; host saves when below avoided utility cost.'],
+ ppa_rate_usd_per_kwh:['Price per kWh the host pays for delivered energy under a PPA.','Rev = energy × rate × (1+escalator)^(yr−1)','$0.11/kWh × 6.4M kWh ≈ $700k/yr.','Priced at a discount to retail ($0.18–0.25+ in NY) to guarantee host savings.'],
+ vder_value_usd_per_kwh:['Effective NY Value Stack rate: energy (LBMP) + capacity + environmental + DRV/LSRV + community adders, blended per kWh.','Credit value = energy × VDER rate (before subscriber discount).','Full engine values hourly injections; this is the annual blend.','ConEd-zone community solar commonly ~$0.10–0.16 effective; environmental locked 25y, others float.'],
+ subscriber_discount_pct:['Discount subscribers get versus the bill-credit value — their guaranteed savings.','Sponsor keeps credits × (1 − discount).','—','NY convention ~10%; ICSA/LMI programs may require more. This is the community-benefit lever.'],
+ subscribed_share_pct:['Portion of project capacity under active subscription.','Unsubscribed energy earns the lower utility default rate (modeled at 70% of VDER).','—','Mature portfolios run 90–97%.'],
+ churn_vacancy_pct:['Revenue drag from subscriber turnover — the gap while replacing them.','Revenue × (1 − churn drag).','≈ annual churn% × months-to-refill ÷ 12.','10–20% annual churn, 1–3 month refill ⇒ 1–5% drag.'],
+ bad_debt_pct:['Billed subscription revenue never collected.','Revenue × (1 − bad debt%).','—','1–3%; consolidated billing (utility collects) pushes it lower.'],
+ escalator_pct:['Annual growth of the contract payment/rate.','Rate(y) = rate(1) × (1+esc)^(y−1)','1.5% ⇒ ×1.33 by year 20.','Common 0–2.9%; keep at/below utility escalation or host savings erode (a named issue in AG cases).'],
+ om_usd_per_kw_yr:['Operations & maintenance: monitoring, cleaning, repairs, inverter reserve contribution.','O&M $ = $/kW-yr × kW, escalated.','—','NREL benchmarks: commercial ~$17–18/kW-yr; small systems higher.'],
+ insurance_pct_capex:['Property/liability insurance as % of gross capex per year.','Insurance = % × gross capex, escalated.','—','0.25–0.5%/yr; rising in storm-exposed markets.'],
+ subscriber_mgmt_usd_per_kw_yr:['Cost of acquiring, billing, and replacing subscribers (community solar).','Added to O&M per kW.','—','$5–10/kW-yr via third-party platforms.'],
+ opex_escalator_pct:['Inflation applied to all operating costs.','Opex(y) = opex(1) × (1+esc)^(y−1)','—','2–3% typical.'],
+ debt_mode:['How debt is sized and repaid: level-payment mortgage, DSCR-sculpted (payments track cashflow), or none.','mortgage: fixed PMT. sculpted: principal_t = EBITDA_t/DSCR_target − interest_t.','—','CDFIs often use mortgage-style; sculpting maximizes proceeds at a covenant.'],
+ debt_pct_of_cost:['Debt as share of net capex (gearing).','Debt $ = net capex × %; equity = remainder.','—','60–80% for contracted community-scale.'],
+ debt_interest_rate_pct_annual:['Annual interest rate on term debt (or C-PACE assessment).','Monthly rate = annual ÷ 12. Mortgage PMT = P×r ÷ (1−(1+r)^−n)','—','2026: CDFI/CU 6–8%; C-PACE 6.5–7.5%; NY Green Bank CDF wholesale cheaper.'],
+ debt_term_years:['Years to fully repay the debt.','n = years × 12 payments.','—','15–25y; ≤ contract term keeps the tail unlevered.'],
+ dscr_target:['Debt service coverage the lender requires: cashflow ÷ debt payment.','DSCR_t = EBITDA_t ÷ (interest_t + principal_t)','1.25× ⇒ $1.25 cash per $1 of payment.','CDFI floor ~1.15×; banks 1.20–1.35×. The min-DSCR check tests every month.'],
+ cpace_capitalized_interest_months:['Construction-period interest rolled into the C-PACE assessment.','Financed = net capex × (1+fees%) + net capex × rate × months/12','—','6–18 months typical.'],
+ cpace_fees_pct:['Program administration and closing fees financed into the assessment.','Included in financed amount.','—','2–4% of financed amount.'],
+ fed_state_tax_rate_pct:['Combined federal + state income tax rate of the taxable owner.','Tax = max(0, EBITDA − interest − depreciation − NOL) × rate','21% federal + NY ~6.5–7.25%.','Tax-exempt owners (direct ownership) pay none — elective pay replaces the credit.'],
+ discount_rate_pct_nominal:['Rate used to present-value cashflows for NPV/SIR.','NPV = Σ CF_t ÷ (1+r)^(t/12)','Nominal = (1+real)(1+inflation) − 1.','8–10% sponsor equity; host CBA may use lower public-purpose rates.'],
+ host_retail_rate_usd_per_kwh:['What the host currently pays the utility per kWh — the avoided cost benchmark.','Avoided $ = self-used kWh × rate, escalated.','—','NY commercial $0.18–0.28 all-in; check 12 months of bills.'],
+ host_rate_escalator_pct:['Assumed utility price inflation.','Rate(y) = rate(1) × (1+esc)^(y−1)','—','NY history ~3%+; recent filings higher. Drives host savings growth.'],
+ host_selfuse_share_pct:['Share of production consumed on-site (vs exported).','Self-used kWh = energy × share%.','—','100% behind-the-meter if load exceeds output; else exports earn credit rates.'],
+ // calculated fields
+ 'CALC:REVENUE':['Total project revenue for the period, per the structure (lease, PPA, subscription credits net of discount/churn/bad debt, or avoided cost for owner structures).','See structure formulas in the revenue rows of this dictionary (lease/PPA/VDER fields).','Annual = Σ 12 monthly values.','Every value in the pro forma is the sum of its monthly series — monthly and annual views can never disagree.'],
+ 'CALC:OPEX':['All operating costs: O&M, insurance, subscriber management, escalated.','OPEX_t = (O&M + sub-mgmt)×kW/12 + insurance%×capex/12, × (1+esc)^(yr−1)','—','—'],
+ 'CALC:EBITDA':['Operating cashflow before debt and tax.','EBITDA_t = REVENUE_t − OPEX_t','—','The numerator of DSCR; proxy for CFADS in this prototype (full engine subtracts reserves & cash taxes).'],
+ 'CALC:DEBT_SERVICE':['Interest + principal due in the period.','Mortgage: level PMT. Sculpted: EBITDA/DSCR target. C-PACE: annuity on assessment.','—','—'],
+ 'CALC:DSCR':['Coverage ratio — the lender covenant.','DSCR_t = EBITDA_t ÷ DEBT_SERVICE_t','—','Flagged when the minimum month dips below target; chart shows annual minimum vs dashed target.'],
+ 'CALC:TAX':['Income tax of the taxable owner, annual, paid in December.','max(0, EBITDA − interest − depreciation − NOL c/f) × rate; year-1 bonus depreciation usually zeroes early years.','—','Zero for direct ownership (tax-exempt).'],
+ 'CALC:SPONSOR_CF':['Equity cashflow to the sponsor/owner: what IRR/NPV are computed on.','CF_t = EBITDA − debt service − tax; − equity at month 0; + ITC cash at month 11 (transfer) or 14 (elective pay).','—','—'],
+ 'CALC:HOST':['The community side: host net savings (avoided cost − payments), subscriber savings (discount share of credits), or owner net cashflow, per structure.','e.g. TPO: self-used kWh × retail rate − lease/PPA payment.','—','The built-in cost-benefit view; year-1 and NPV shown as KPIs.'],
+ 'CALC:IRR':['Internal rate of return of the sponsor/owner cashflow, annualized from monthly flows.','Rate where NPV(CF)=0; grid-bracketed bisection choosing the root nearest typical range (multi-IRR guard).','Monthly ⇒ annual: (1+r_m)^12 − 1.','Community-scale sponsor hurdle ~9–15%; CDFI cash-on-cash hurdle ~8%.'],
+ 'CALC:NPV':['Present value of sponsor cashflow at the discount rate.','NPV = Σ CF_t ÷ (1+r)^(t/12)','—','NPV ≥ 0 at the hurdle rate ⇔ deal clears the target.'],
+ 'CALC:PAYBACK':['Years until cumulative sponsor cashflow turns positive.','First t where Σ CF ≥ 0.','—','Undiscounted (simple) payback; the manual also specifies discounted payback and SIR.'],
+ 'CALC:ITC_CASH':['Cash actually received for the ITC after monetization costs.','Transfer: ITC × price × (1−costs). Elective pay: ITC (timing lag). Own: offsets year-1 tax.','—','—'],
+};
+/* lineage: what each calculated field is built from */
+const LIN={
+ 'CALC:REVENUE':['structure','system_size_kwdc','specific_yield_kwh_per_kwdc','degradation_pct','availability_pct','escalator_pct','lease_payment_year1_usd','ppa_rate_usd_per_kwh','vder_value_usd_per_kwh','subscriber_discount_pct','subscribed_share_pct','churn_vacancy_pct','bad_debt_pct'],
+ 'CALC:OPEX':['om_usd_per_kw_yr','insurance_pct_capex','subscriber_mgmt_usd_per_kw_yr','opex_escalator_pct','system_size_kwdc','capitalized_cost_usd_per_wdc'],
+ 'CALC:EBITDA':['CALC:REVENUE','CALC:OPEX'],
+ 'CALC:DEBT_SERVICE':['debt_mode','debt_pct_of_cost','debt_interest_rate_pct_annual','debt_term_years','dscr_target','CALC:EBITDA','cpace_capitalized_interest_months','cpace_fees_pct'],
+ 'CALC:DSCR':['CALC:EBITDA','CALC:DEBT_SERVICE'],
+ 'CALC:TAX':['CALC:EBITDA','CALC:DEBT_SERVICE','fed_state_tax_rate_pct','bonus_depreciation_pct','itc_rate_pct','capitalized_cost_usd_per_wdc'],
+ 'CALC:ITC_CASH':['itc_rate_pct','itc_monetization','transfer_price_per_credit_usd','transfer_cost_pct','capitalized_cost_usd_per_wdc','upfront_incentive_usd_per_wdc'],
+ 'CALC:SPONSOR_CF':['CALC:EBITDA','CALC:DEBT_SERVICE','CALC:TAX','CALC:ITC_CASH','capitalized_cost_usd_per_wdc','upfront_incentive_usd_per_wdc','debt_pct_of_cost'],
+ 'CALC:HOST':['structure','CALC:REVENUE','host_retail_rate_usd_per_kwh','host_rate_escalator_pct','host_selfuse_share_pct','subscriber_discount_pct'],
+ 'CALC:IRR':['CALC:SPONSOR_CF'],
+ 'CALC:NPV':['CALC:SPONSOR_CF','discount_rate_pct_nominal'],
+ 'CALC:PAYBACK':['CALC:SPONSOR_CF'],
+};
+const linName=k=>S[k]?S[k][0]:k.replace('CALC:','').replace(/_/g,' ');
+const linChip=k=>`<span class="lin${k.startsWith('CALC:')?' calc':''}" onclick="showInfo('${k}')">${k.startsWith('CALC:')?'ƒ ':''}${linName(k)}</span>`;
+function feedsOf(key){ // reverse lineage: which calc fields consume this one
+  const out=[]; for(const[c,deps]of Object.entries(LIN)) if(deps.includes(key)) out.push(c);
+  return out;
+}
+function showInfo(key,label){
+  const d=DICT[key]||DICT['CALC:'+key]; if(!d)return;
+  const [def,formula,conv,ctx]=d;
+  const isInput=!!S[key];
+  let live='';
+  if(key==='capitalized_cost_usd_per_wdc') live=`${fmt(A.system_size_kwdc)} kW × 1,000 × $${A.capitalized_cost_usd_per_wdc} = $${fmt(A.system_size_kwdc*1000*A.capitalized_cost_usd_per_wdc)}`;
+  if(key==='system_size_kwdc') live=`${fmt(A.system_size_kwdc)} kWdc = ${(A.system_size_kwdc/1000).toFixed(2)} MWdc ≈ ${fmt(A.system_size_kwdc/1.25)} kWac`;
+  if(key==='itc_rate_pct'&&lastRun) live=`ITC = $${fmt(lastRun.metrics.itc)} on this model`;
+  document.getElementById('infobody').innerHTML=
+   `<div class="tag">${isInput?'Input assumption':'Calculated field'}${S[key]&&S[key][1]?' · '+S[key][1]:''}</div><h4>${label||(S[key]?S[key][0]:key.replace('CALC:',''))}</h4>
+    <div class="sec"><b>What it is</b><div>${def}</div></div>
+    <div class="sec"><b>Formula</b><div class="formula">${formula}${live?'\n\nLive: '+live:''}</div></div>
+    ${conv&&conv!=='—'?`<div class="sec"><b>Conversions</b><div>${conv}</div></div>`:''}
+    ${ctx&&ctx!=='—'?`<div class="sec"><b>Typical range & 2026 context</b><div>${ctx}</div></div>`:''}
+    ${isInput?`<div class="sec"><b>Current value</b><div>${A[key]} ${S[key][1]||''}</div></div>`:''}`;
+  // lineage: built-from (calc fields) and feeds-into (everything)
+  const fullKey=DICT[key]?key:'CALC:'+key;
+  const hide=RELEVANT[A.structure]?.hide||[];
+  const deps=(LIN[fullKey]||[]).filter(k=>!hide.includes(k));
+  const feeds=feedsOf(fullKey).filter(k=>!hide.includes(k));
+  let lin='';
+  if(deps.length) lin+=`<div class="sec"><b>Built from ←</b><div>${deps.map(linChip).join('')}</div></div>`;
+  if(feeds.length) lin+=`<div class="sec"><b>Feeds →</b><div>${feeds.map(linChip).join('')}</div></div>`;
+  if(lin) document.getElementById('infobody').innerHTML+=lin+
+    `<div class="sec"><div class="small">ƒ = calculated field. Click any chip to trace the chain — e.g. DSCR ← EBITDA ← Revenue/Opex.</div></div>`;
+  document.getElementById('infocard').style.display='block';
+}
+function renderDict(q){
+  q=(q||'').toLowerCase();
+  const rows=Object.entries(DICT).filter(([k,d])=>!q||k.toLowerCase().includes(q)||d.join(' ').toLowerCase().includes(q))
+   .map(([k,d])=>{
+     const isInput=!!S[k];
+     const name=isInput?S[k][0]:k.replace('CALC:','');
+     const unit=isInput?(S[k][1]||''):'';
+     return `<tr><td><b>${name}</b><br><span class="small">${isInput?'input':'calculated'}${unit?' · '+unit:''}</span></td><td>${d[0]}${d[3]&&d[3]!=='—'?'<br><span class="small">'+d[3]+'</span>':''}</td><td class="f">${d[1]}</td></tr>`;
+   });
+  document.getElementById('dict').innerHTML='<tr><th style="width:18%">Field</th><th style="width:44%">Definition & context</th><th>Formula</th></tr>'+rows.join('');
+}
+buildForm(); recalc(); renderDict('');
+window.addEventListener('resize',()=>lastRun&&drawChart(lastRun));
+</script>
+</body>
+</html>
